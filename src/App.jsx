@@ -42,6 +42,8 @@ import ParentProfile from './pages/ParentProfile';
 import Notifications from './pages/Notifications';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import ProtectedRoute from './components/ProtectedRoute';
+
 function App() {
   const [user, setUser] = useState(() => {
     try {
@@ -70,57 +72,72 @@ function App() {
     setUser(null);
     window.location.href = '/';
   };
-  
+
 
   return (
     <Router>
       <Navbar user={user} handleLogout={handleLogout} />
       <Routes>
+        {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/parent-login" element={<ParentLogin setUser={setUser} />} />
         <Route path="/tutor-login" element={<TutorLogin setUser={setUser} />} />
         <Route path="/register" element={<Register setUser={setUser} />} />
-        <Route path="/dashboard" element={<Dashboard user={user} />} />
-        <Route path="/parent-dashboard" element={<ParentDashboard user={user} />} />
-        <Route path="/tutor-dashboard" element={<TutorDashboard user={user} />} />
-        <Route path="/tutor-profile/:id" element={<TutorProfile />} />
-        <Route path="/tutor/bookings" element={<TutorBookings />} />
-        {/* Admin routes */}
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/admin/users" element={<AdminUsers />} />
-        <Route path="/admin/users/:userId" element={<AdminUserDetails />} />
-        <Route path="/admin/tutors-verification" element={<AdminTutorsVerification />} />
-        <Route path="/admin/activity" element={<AdminActivity />} />
-        <Route path="/admin/disputes" element={<AdminDisputes />} />
-        <Route path="/admin/reviews" element={<AdminReviews />} />
-        <Route path="/admin/subjects" element={<AdminSubjects />} />
-        {/* Parent routes */}
-        <Route path="/parent/search-tutors" element={<ParentSearchTutors />} />
-        <Route path="/parent/book-session" element={<ParentBookSession />} />
-        <Route path="/parent/book-session/:tutorId/:subjectId" element={<ParentBookSession />} />
-        <Route path="/parent/bookings" element={<ParentBookings />} />
-        <Route path="/parent/tutor/:tutorId" element={<ParentTutorProfile />} />
-        <Route path="/parent/tutor/:tutorId/subject/:subjectId" element={<ParentTutorProfile />} />
-        <Route path="/parent/tutor/:tutorId/reviews" element={<ParentTutorAllReviews />} />
-        <Route path="/parent/add-review/:bookingId" element={<ParentAddReview />} />
-        <Route path="/parent/messages/:tutorId" element={<ParentMessages />} />
-        <Route path="/parent/waitlist" element={<ParentWaitlist />} />
-        <Route path="/parent/disputes" element={<ParentDispute />} />
-        <Route path="/tutor/availability" element={<TutorAvailability />} />
-        <Route path="/tutor/booking-requests" element={<TutorBookingRequests />} />
-        <Route path="/tutor/messages" element={<TutorMessages />} />
-        <Route path="/tutor/waitlist" element={<TutorWaitlist />} />
-        <Route path="/tutor/subjects" element={<TutorSubjects />} />
-        <Route path="/tutor/disputes" element={<TutorDispute />} />
-        <Route path="/tutor/students" element={<TutorStudents />} />
-        <Route path="/subjects/:subjectId" element={<ParentSubjectTutors />} />
         <Route path="/register/parent" element={<ParentRegister />} />
         <Route path="/register/tutor" element={<TutorRegister />} />
-        <Route path="/parent/bookmarks" element={<ParentBookmarks />} />
-        <Route path="/parent/profile" element={<ParentProfile />} />
-        <Route path="/notifications" element={<Notifications />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+
+        {/* Admin Routes */}
+        <Route element={<ProtectedRoute user={user} allowedRoles={['admin']} />}>
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/users/:userId" element={<AdminUserDetails />} />
+          <Route path="/admin/tutors-verification" element={<AdminTutorsVerification />} />
+          <Route path="/admin/activity" element={<AdminActivity />} />
+          <Route path="/admin/disputes" element={<AdminDisputes />} />
+          <Route path="/admin/reviews" element={<AdminReviews />} />
+          <Route path="/admin/subjects" element={<AdminSubjects />} />
+        </Route>
+
+        {/* Parent Routes */}
+        <Route element={<ProtectedRoute user={user} allowedRoles={['parent']} />}>
+          <Route path="/parent-dashboard" element={<ParentDashboard user={user} />} />
+          <Route path="/parent/search-tutors" element={<ParentSearchTutors />} />
+          <Route path="/parent/book-session" element={<ParentBookSession />} />
+          <Route path="/parent/book-session/:tutorId/:subjectId" element={<ParentBookSession />} />
+          <Route path="/parent/bookings" element={<ParentBookings />} />
+          <Route path="/parent/tutor/:tutorId" element={<ParentTutorProfile />} />
+          <Route path="/parent/tutor/:tutorId/subject/:subjectId" element={<ParentTutorProfile />} />
+          <Route path="/parent/tutor/:tutorId/reviews" element={<ParentTutorAllReviews />} />
+          <Route path="/parent/add-review/:bookingId" element={<ParentAddReview />} />
+          <Route path="/parent/messages/:tutorId" element={<ParentMessages />} />
+          <Route path="/parent/waitlist" element={<ParentWaitlist />} />
+          <Route path="/parent/disputes" element={<ParentDispute />} />
+          <Route path="/subjects/:subjectId" element={<ParentSubjectTutors />} />
+          <Route path="/parent/bookmarks" element={<ParentBookmarks />} />
+          <Route path="/parent/profile" element={<ParentProfile />} />
+        </Route>
+
+        {/* Tutor Routes */}
+        <Route element={<ProtectedRoute user={user} allowedRoles={['tutor']} />}>
+          <Route path="/tutor-dashboard" element={<TutorDashboard user={user} />} />
+          <Route path="/tutor-profile/:id" element={<TutorProfile />} />
+          <Route path="/tutor/bookings" element={<TutorBookings />} />
+          <Route path="/tutor/availability" element={<TutorAvailability />} />
+          <Route path="/tutor/booking-requests" element={<TutorBookingRequests />} />
+          <Route path="/tutor/messages" element={<TutorMessages />} />
+          <Route path="/tutor/waitlist" element={<TutorWaitlist />} />
+          <Route path="/tutor/subjects" element={<TutorSubjects />} />
+          <Route path="/tutor/disputes" element={<TutorDispute />} />
+          <Route path="/tutor/students" element={<TutorStudents />} />
+        </Route>
+
+        {/* Common Protected Routes */}
+        <Route element={<ProtectedRoute user={user} allowedRoles={['parent', 'tutor', 'admin']} />}>
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/dashboard" element={<Dashboard user={user} />} />
+        </Route>
       </Routes>
     </Router>
   );
